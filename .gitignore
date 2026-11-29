@@ -1,0 +1,6 @@
+target/
+.env
+# Vendor SDK files are not redistributed here
+bin/
+*.dll
+*.log

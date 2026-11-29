@@ -1,0 +1,3 @@
+# Bridge must be 32-bit to load wmca.dll (32-bit ANSI MBCS, stdcall).
+[build]
+target = "i686-pc-windows-msvc"

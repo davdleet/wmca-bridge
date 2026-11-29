@@ -1,0 +1,57 @@
+[package]
+name = "wmca-bridge"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Bridge for the NH Namuh Open API (wmca.dll): a 32-bit Windows service exposing HTTP and WebSocket"
+
+[dependencies]
+# Async runtime
+tokio = { version = "1.40", features = ["rt-multi-thread", "macros", "signal", "sync", "time"] }
+
+# HTTP + WS
+axum = { version = "0.7", features = ["macros", "ws"] }
+tower-http = { version = "0.5", features = ["trace", "cors"] }
+futures = "0.3"
+
+# Serialization
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# Logging
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+
+# Error handling
+thiserror = "1"
+anyhow = "1"
+
+# Utilities
+dotenvy = "0.15"
+base64 = "0.22"
+
+# Korean text decoding (cp949/EUC-KR on the WMCA wire)
+encoding_rs = "0.8"
+
+# Windows DLL loading + Win32 API
+libloading = "0.8"
+
+[dev-dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Threading",
+    # RegisterClassW + WNDCLASSW live behind this feature flag even though
+    # the types themselves aren't really GDI-specific.
+    "Win32_Graphics_Gdi",
+] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
